@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ascent: From the Abyss to the Cosmos | Interactive Parallax Journey</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for premium modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Background Canvas for dynamic environment-aware particle systems -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Interactive Spotlight Overlay for dark environments -->
+    <div id="cursor-spotlight"></div>
+
+    <!-- HUD Telemetry Controls -->
+    <header class="hud-container">
+        <!-- Altimeter Display -->
+        <div class="hud-panel altimeter-panel">
+            <div class="hud-label">ALTITUDE TELEMETRY</div>
+            <div class="altimeter-value"><span id="altitude-number">-10,000</span><span class="unit">m</span></div>
+            <div class="altimeter-zone" id="active-zone-label">THE ABYSS</div>
+        </div>
+
+        <!-- Autopilot Control Panel -->
+        <div class="hud-panel autopilot-panel">
+            <div class="hud-label">AUTO-NAVIGATION</div>
+            <div class="autopilot-controls">
+                <button id="btn-autopilot" class="hud-btn" title="Toggle Auto-Scroll">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <span>LAUNCH</span>
+                </button>
+                <div class="autopilot-speed-control">
+                    <span class="speed-label">SPEED:</span>
+                    <input type="range" id="autopilot-speed" min="1" max="10" value="4" step="1">
+                </div>
+            </div>
+        </div>
+
+        <!-- Ambient sound synthesizer HUD control -->
+        <div class="hud-panel audio-panel">
+            <div class="hud-label">ATMOSPHERIC RESONANCE</div>
+            <div class="audio-controls">
+                <button id="btn-audio" class="hud-btn muted" title="Toggle Soundscape">
+                    <svg id="audio-icon-muted" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM19 12c0 3.28-2.16 6.03-5.14 7v2.06c4.1-.92 7.14-4.54 7.14-8.87S17.94 3.88 13.86 3v2.06c2.98.97 5.14 3.72 5.14 6.94zM3 9v6h4l5 5V4L7 9H3z"/>
+                    </svg>
+                    <span>SOUND OFF</span>
+                </button>
+                <div class="sound-visualizer-container">
+                    <canvas id="sound-eq-canvas" width="60" height="20"></canvas>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Side Map / Vertical Navigation Timeline -->
+    <nav class="side-navigation" aria-label="Altitude Sections">
+        <div class="nav-track">
+            <div class="nav-progress-bar" id="nav-scroll-fill"></div>
+            
+            <a href="#cosmos" class="nav-node" data-target="cosmos" title="Deep Space (+500,000m)">
+                <span class="nav-marker">🛰️</span>
+                <span class="nav-tooltip">Cosmos (+500k m)</span>
+            </a>
+            <a href="#karman" class="nav-node" data-target="karman" title="Karman Line (+100,000m)">
+                <span class="nav-marker">🚀</span>
+                <span class="nav-tooltip">Karman Line (+100k m)</span>
+            </a>
+            <a href="#clouds" class="nav-node" data-target="clouds" title="Troposphere (+15,000m)">
+                <span class="nav-marker">🎈</span>
+                <span class="nav-tooltip">Troposphere (+15k m)</span>
+            </a>
+            <a href="#canopy" class="nav-node" data-target="canopy" title="Temperate Canopy (+1,000m)">
+                <span class="nav-marker">🌲</span>
+                <span class="nav-tooltip">Canopy (+1k m)</span>
+            </a>
+            <a href="#reef" class="nav-node" data-target="reef" title="Coral Sunlit Reef (-1,000m)">
+                <span class="nav-marker">🌊</span>
+                <span class="nav-tooltip">Sunlit Reef (-1k m)</span>
+            </a>
+            <a href="#abyss" class="nav-node active" data-target="abyss" title="The Abyssal Trench (-10,000m)">
+                <span class="nav-marker">🚢</span>
+                <span class="nav-tooltip">The Abyss (-10k m)</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Morphing Travel Avatar (Centered explorer craft) -->
+    <div class="explorer-avatar-container" id="explorer-avatar">
+        <!-- Inside, JavaScript will insert corresponding SVGs depending on altitude -->
+        <div class="avatar-vehicle-wrapper" id="avatar-icon">
+            <!-- Default Submarine for Abyss -->
+            <svg class="vehicle-svg active" id="svg-sub" viewBox="0 0 100 100">
+                <!-- Submarine vector drawing -->
+                <path d="M20,50 C20,35 40,35 60,35 C75,35 85,42 85,50 C85,58 75,65 60,65 C40,65 20,65 20,50 Z" fill="var(--color-cyan)" opacity="0.9"/>
+                <path d="M50,35 L50,20 L58,20 L58,24" stroke="var(--color-cyan)" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <circle cx="58" cy="20" r="3" fill="var(--color-cyan-glow)"/>
+                <circle cx="35" cy="50" r="4" fill="#030712"/>
+                <circle cx="50" cy="50" r="4" fill="#030712"/>
+                <circle cx="65" cy="50" r="4" fill="#030712"/>
+                <path d="M18,43 L10,38 L10,62 L18,57 Z" fill="var(--color-cyan-dark)"/>
+                <!-- Propeller -->
+                <path class="propeller-spin" d="M7,43 L7,57" stroke="var(--color-cyan-glow)" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div class="thruster-fire" id="avatar-thruster"></div>
+    </div>
+
+    <!-- Narrative Achievement Alert Notification -->
+    <div class="achievement-toast" id="achievement-toast">
+        <div class="toast-icon">🏆</div>
+        <div class="toast-body">
+            <div class="toast-title">MILESTONE ACHIEVED</div>
+            <div class="toast-desc" id="achievement-text">Passed the wreck of the Titanic (-3,800m)</div>
+        </div>
+    </div>
+
+    <!-- MAIN SCROLLABLE WRAPPER -->
+    <main class="journey-scroll-container">
+        
+        <!-- SECTION 1: THE ABYSS (-10,000m to -4,000m) -->
+        <section id="abyss" class="zone-section" style="--zone-index: 0;">
+            <div class="parallax-layer bg-layer" data-speed="0.1"></div>
+            
+            <!-- Vents & Volcanic plumes in Background -->
+            <div class="parallax-layer mid-bg-layer" data-speed="0.25">
+                <svg viewBox="0 0 1440 800" fill="none" class="vector-backdrop">
+                    <!-- Hydrothermal thermal vents outline -->
+                    <path d="M100 800 L250 600 L300 800 M1100 800 L1200 550 L1280 620 L1340 800" stroke="#1f2937" stroke-width="8" fill="#111827"/>
+                    <!-- Ambient vents smoke indicators -->
+                    <path class="steam-rise" d="M245 600 Q235 550 250 500 T240 400" stroke="rgba(34, 211, 238, 0.2)" stroke-width="12" stroke-linecap="round" fill="none"/>
+                    <path class="steam-rise-delayed" d="M1200 550 Q1190 500 1205 450 T1195 350" stroke="rgba(34, 211, 238, 0.15)" stroke-width="15" stroke-linecap="round" fill="none"/>
+                </svg>
+            </div>
+
+            <!-- Deep sea creature details -->
+            <div class="parallax-layer mid-fg-layer" data-speed="0.5">
+                <!-- Glowing Bioluminescent Jellyfish -->
+                <div class="floating-creature jelly-1 interactive-element" onclick="triggerCreatureReaction(this)">
+                    <svg viewBox="0 0 100 120" width="80" height="100">
+                        <path d="M20,50 C20,20 80,20 80,50 C80,55 75,60 70,60 C60,60 55,50 50,50 C45,50 40,60 30,60 C25,60 20,55 20,50 Z" fill="rgba(34, 211, 238, 0.4)" stroke="#22d3ee" stroke-width="2"/>
+                        <path class="tentacle" d="M30,60 Q25,80 35,100 T30,120" stroke="#22d3ee" stroke-width="1.5" fill="none"/>
+                        <path class="tentacle-slow" d="M50,55 Q55,80 45,105 T50,125" stroke="#06b6d4" stroke-width="2" fill="none"/>
+                        <path class="tentacle" d="M70,60 Q75,80 65,100 T70,120" stroke="#22d3ee" stroke-width="1.5" fill="none"/>
+                    </svg>
+                </div>
+
+                <div class="floating-creature jelly-2 interactive-element" onclick="triggerCreatureReaction(this)">
+                    <svg viewBox="0 0 100 120" width="60" height="80">
+                        <path d="M20,50 C20,20 80,20 80,50 C80,55 75,60 70,60 C60,60 55,50 50,50 C45,50 40,60 30,60 C25,60 20,55 20,50 Z" fill="rgba(236, 72, 153, 0.4)" stroke="#ec4899" stroke-width="2"/>
+                        <path class="tentacle" d="M35,60 Q40,85 30,105" stroke="#ec4899" stroke-width="1.5" fill="none"/>
+                        <path class="tentacle-slow" d="M50,55 Q45,80 55,110" stroke="#d946ef" stroke-width="2" fill="none"/>
+                        <path class="tentacle" d="M65,60 Q60,85 70,105" stroke="#ec4899" stroke-width="1.5" fill="none"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Foreground elements: Sea Trench rocks in margins -->
+            <div class="parallax-layer fg-layer" data-speed="0.8">
+                <div class="trench-wall left-wall"></div>
+                <div class="trench-wall right-wall"></div>
+            </div>
+
+            <!-- Overlay Content Card -->
+            <div class="scroll-content-container">
+                <div class="info-card glass-card scroll-reveal">
+                    <h2>THE OCEAN ABYSS</h2>
+                    <p class="coordinates">COORDS: -10,000m to -4,000m</p>
+                    <p>Welcome to the midnight zone (Hadopelagic). At these crushing depths, sunlight is nonexistent, temperatures hover near freezing, and pressure is over 1,000 times that of the surface.</p>
+                    <div class="card-stats">
+                        <div class="stat"><span class="number">1100</span><span class="label">ATM Pressure</span></div>
+                        <div class="stat"><span class="number">1.5°</span><span class="label">Temp (C)</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: THE REEF (-4,000m to 0m) -->
+        <section id="reef" class="zone-section" style="--zone-index: 1;">
+            <div class="parallax-layer bg-layer" data-speed="0.1"></div>
+
+            <!-- Sunburst Rays background -->
+            <div class="parallax-layer mid-bg-layer" data-speed="0.2">
+                <div class="underwater-sun-rays"></div>
+            </div>
+
+            <!-- Midground: Corals, floating sea turtles -->
+            <div class="parallax-layer mid-fg-layer" data-speed="0.45">
+                <div class="floating-creature turtle interactive-element" onclick="triggerCreatureReaction(this)">
+                    <svg viewBox="0 0 120 80" width="120" height="80">
+                        <!-- Shell -->
+                        <ellipse cx="60" cy="40" rx="35" ry="25" fill="#10b981" stroke="#047857" stroke-width="2"/>
+                        <!-- Shell patterns -->
+                        <path d="M35,35 Q60,25 85,35 M30,45 Q60,48 90,45 M60,15 L60,65" stroke="#047857" stroke-dasharray="4 4" fill="none"/>
+                        <!-- Flippers -->
+                        <path class="flipper-flap" d="M75,22 Q95,0 85,-10 C75,-20 60,5 65,20" fill="#34d399" stroke="#047857" stroke-width="1.5"/>
+                        <path class="flipper-flap-delayed" d="M75,58 Q95,80 85,90 C75,100 60,75 65,60" fill="#34d399" stroke="#047857" stroke-width="1.5"/>
+                        <!-- Head -->
+                        <path d="M93,40 C105,33 115,35 115,40 C115,45 105,47 93,40 Z" fill="#34d399" stroke="#047857" stroke-width="1.5"/>
+                        <circle cx="107" cy="38" r="1.5" fill="#047857"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Foreground: Beautiful coral reef arches -->
+            <div class="parallax-layer fg-layer" data-speed="0.75">
+                <svg viewBox="0 0 1440 800" fill="none" class="vector-backdrop" preserveAspectRatio="none">
+                    <path d="M-10 800 L200 680 Q350 630 450 710 T700 680 Q850 620 1000 700 T1250 690 L1460 800 Z" fill="rgba(16, 185, 129, 0.15)"/>
+                    <path d="M-10 800 L120 730 Q250 690 350 750 T650 720 Q800 670 950 740 T1150 720 L1460 800 Z" fill="rgba(4, 120, 87, 0.3)"/>
+                </svg>
+            </div>
+
+            <!-- Overlay Content Card -->
+            <div class="scroll-content-container">
+                <div class="info-card glass-card scroll-reveal">
+                    <h2>THE SUNLIT CORAL REEF</h2>
+                    <p class="coordinates">COORDS: -4,000m to 0m</p>
+                    <p>Entering the Epipelagic zone. Here, sunlight supports dynamic, blooming marine ecosystems. Coral reefs act as the rainforests of the ocean, hosting over 25% of all marine species.</p>
+                    <div class="card-stats">
+                        <div class="stat"><span class="number">98%</span><span class="label">Ocean Life</span></div>
+                        <div class="stat"><span class="number">24°</span><span class="label">Avg Temp</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: THE CANOPY (0m to 2,000m) -->
+        <section id="canopy" class="zone-section" style="--zone-index: 2;">
+            <div class="parallax-layer bg-layer" data-speed="0.1"></div>
+
+            <!-- Misty Mountain range in background -->
+            <div class="parallax-layer mid-bg-layer" data-speed="0.3">
+                <svg viewBox="0 0 1440 800" fill="none" class="vector-backdrop" preserveAspectRatio="none">
+                    <!-- Mountain Silhouette 1 (Distant) -->
+                    <path d="M0 650 L200 480 L450 600 L650 430 L900 580 L1150 380 L1440 600 L1440 800 L0 800 Z" fill="rgba(6, 78, 59, 0.2)"/>
+                    <!-- Mountain Silhouette 2 (Mid) -->
+                    <path d="M0 720 L150 550 L380 680 L580 510 L820 660 L1080 480 L1350 650 L1440 610 L1440 800 L0 800 Z" fill="rgba(4, 120, 87, 0.4)"/>
+                </svg>
+            </div>
+
+            <!-- Midground: Redwood silhouettes and falling leaves -->
+            <div class="parallax-layer mid-fg-layer" data-speed="0.5">
+                <svg viewBox="0 0 1440 800" fill="none" class="vector-backdrop" preserveAspectRatio="none">
+                    <!-- Tree trunks scaling up into the canopy -->
+                    <path d="M120 800 L120 100 M135 800 L135 100" stroke="#022c22" stroke-width="12" opacity="0.6"/>
+                    <path d="M1250 800 L1250 -50 M1265 800 L1265 -50" stroke="#022c22" stroke-width="16" opacity="0.8"/>
+                    <!-- Branches extending -->
+                    <path d="M120 300 Q180 250 250 260" stroke="#022c22" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.6"/>
+                    <path d="M1250 400 Q1150 340 1050 370" stroke="#022c22" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.8"/>
+                </svg>
+                
+                <!-- Floating eagle/bird interactive element -->
+                <div class="floating-creature eagle interactive-element" onclick="triggerCreatureReaction(this)">
+                    <svg viewBox="0 0 100 60" width="80" height="50">
+                        <path class="wing-flap" d="M10,20 Q50,-10 90,20" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                        <path class="wing-flap-delayed" d="M10,20 Q50,45 90,20" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Eagle body -->
+                        <ellipse cx="50" cy="20" rx="12" ry="6" fill="#78350f"/>
+                        <polygon points="62,20 68,17 65,23" fill="#f59e0b"/>
+                        <polygon points="38,20 32,23 35,17" fill="#78350f"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Foreground: Close branches and leaves framing the screen -->
+            <div class="parallax-layer fg-layer" data-speed="0.8">
+                <div class="forest-foreground-left"></div>
+                <div class="forest-foreground-right"></div>
+            </div>
+
+            <!-- Overlay Content Card -->
+            <div class="scroll-content-container">
+                <div class="info-card glass-card scroll-reveal">
+                    <h2>THE FOREST CANOPY</h2>
+                    <p class="coordinates">COORDS: 0m to 2,000m</p>
+                    <p>Transitioning onto land. In temperate rainforests, ancient trees tower hundreds of feet high. This canopy layer holds distinct animal populations that rarely touch the forest floor.</p>
+                    <div class="card-stats">
+                        <div class="stat"><span class="number">115m</span><span class="label">Tree Height</span></div>
+                        <div class="stat"><span class="number">85%</span><span class="label">Biodiversity</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: THE CLOUDS (2,000m to 20,000m) -->
+        <section id="clouds" class="zone-section" style="--zone-index: 3;">
+            <div class="parallax-layer bg-layer" data-speed="0.1"></div>
+
+            <!-- Dynamic Clouds mid-background -->
+            <div class="parallax-layer mid-bg-layer" data-speed="0.3">
+                <div class="ambient-cloud cloud-lg cloud-pos-1"></div>
+                <div class="ambient-cloud cloud-md cloud-pos-2"></div>
+            </div>
+
+            <!-- Mid-foreground: Passing planes or hot-air balloons -->
+            <div class="parallax-layer mid-fg-layer" data-speed="0.55">
+                <!-- Floating hot air balloon interactive element -->
+                <div class="floating-creature balloon interactive-element" onclick="triggerCreatureReaction(this)">
+                    <svg viewBox="0 0 100 140" width="100" height="140">
+                        <!-- Balloon Envelope -->
+                        <path d="M50,10 C20,10 10,40 10,60 C10,90 40,110 50,115 C60,110 90,90 90,60 C90,40 80,10 50,10 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+                        <!-- Striped details -->
+                        <path d="M50,10 C35,10 30,40 30,60 C30,90 45,110 50,115" fill="none" stroke="#fff" stroke-width="5"/>
+                        <path d="M50,10 C65,10 70,40 70,60 C70,90 55,110 50,115" fill="none" stroke="#fff" stroke-width="5"/>
+                        <!-- Ropes -->
+                        <line x1="35" y1="110" x2="42" y2="128" stroke="#78350f" stroke-width="1.5"/>
+                        <line x1="65" y1="110" x2="58" y2="128" stroke="#78350f" stroke-width="1.5"/>
+                        <!-- Basket -->
+                        <rect x="42" y="128" width="16" height="12" rx="2" fill="#d97706" stroke="#b45309" stroke-width="1"/>
+                        <rect x="45" y="132" width="10" height="4" fill="#78350f"/>
+                    </svg>
+                </div>
+                <div class="ambient-cloud cloud-sm cloud-pos-3"></div>
+            </div>
+
+            <!-- Foreground: Fast-drifting cloud puff overlays -->
+            <div class="parallax-layer fg-layer" data-speed="0.85">
+                <div class="ambient-cloud cloud-xl cloud-pos-4"></div>
+            </div>
+
+            <!-- Overlay Content Card -->
+            <div class="scroll-content-container">
+                <div class="info-card glass-card scroll-reveal">
+                    <h2>THE TROPOSPHERE</h2>
+                    <p class="coordinates">COORDS: 2,000m to 20,000m</p>
+                    <p>Entering the troposphere, the lowest layer of Earth's atmosphere. Nearly all weather events, clouds, and water vapor reside here. Temperatures drop by 6.5°C for every kilometer of altitude.</p>
+                    <div class="card-stats">
+                        <div class="stat"><span class="number">75%</span><span class="label">Atmos. Mass</span></div>
+                        <div class="stat"><span class="number">-56°</span><span class="label">Min Temp (C)</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: THE KARMAN LINE (20,000m to 100,000m) -->
+        <section id="karman" class="zone-section" style="--zone-index: 4;">
+            <div class="parallax-layer bg-layer" data-speed="0.1"></div>
+
+            <!-- Aurora and stars background -->
+            <div class="parallax-layer mid-bg-layer" data-speed="0.25">
+                <div class="aurora-curtain"></div>
+            </div>
+
+            <!-- Midground: High altitude weather balloon -->
+            <div class="parallax-layer mid-fg-layer" data-speed="0.5">
+                <!-- Weather balloon interactive element -->
+                <div class="floating-creature weather-balloon interactive-element" onclick="triggerCreatureReaction(this)">
+                    <svg viewBox="0 0 100 140" width="80" height="110">
+                        <!-- Translucent gas envelope -->
+                        <circle cx="50" cy="45" r="35" fill="rgba(255, 255, 255, 0.4)" stroke="rgba(255, 255, 255, 0.8)" stroke-width="2"/>
+                        <ellipse cx="40" cy="35" rx="8" ry="4" fill="rgba(255, 255, 255, 0.3)"/>
+                        <!-- Cords -->
+                        <line x1="50" y1="80" x2="50" y2="105" stroke="#9ca3af" stroke-width="1"/>
+                        <line x1="45" y1="80" x2="50" y2="105" stroke="#9ca3af" stroke-width="0.5"/>
+                        <line x1="55" y1="80" x2="50" y2="105" stroke="#9ca3af" stroke-width="0.5"/>
+                        <!-- Telemetry Box -->
+                        <rect x="46" y="105" width="8" height="8" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1"/>
+                        <line x1="50" y1="113" x2="50" y2="125" stroke="#ef4444" stroke-width="1"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Foreground: Curve of the Earth looming below -->
+            <div class="parallax-layer fg-layer" data-speed="0.7">
+                <svg viewBox="0 0 1440 600" class="earth-curve-svg" preserveAspectRatio="none">
+                    <!-- Glow atmospheric layer -->
+                    <path d="M-100 600 Q720 200 1540 600 Z" fill="url(#earth-atm-glow)"/>
+                    <!-- Solid earth curve -->
+                    <path d="M-100 600 Q720 250 1540 600 Z" fill="#030712" stroke="#38bdf8" stroke-width="4"/>
+                    <defs>
+                        <linearGradient id="earth-atm-glow" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="rgba(56, 189, 248, 0.6)"/>
+                            <stop offset="50%" stop-color="rgba(14, 165, 233, 0.2)"/>
+                            <stop offset="100%" stop-color="rgba(3, 7, 18, 0)"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <!-- Overlay Content Card -->
+            <div class="scroll-content-container">
+                <div class="info-card glass-card scroll-reveal">
+                    <h2>THE KARMAN LINE</h2>
+                    <p class="coordinates">COORDS: 20,000m to 100,000m</p>
+                    <p>Approaching the edge of space. The Karman Line at 100km represents the boundary where conventional flight becomes impossible as the air is too thin to generate aerodynamic lift.</p>
+                    <div class="card-stats">
+                        <div class="stat"><span class="number">100k</span><span class="label">Meters Boundary</span></div>
+                        <div class="stat"><span class="number">0.001%</span><span class="label">Air Density</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: THE COSMOS (100,000m to 500,000m+) -->
+        <section id="cosmos" class="zone-section" style="--zone-index: 5;">
+            <div class="parallax-layer bg-layer" data-speed="0.1"></div>
+
+            <!-- Shimmering Nebulae backdrop -->
+            <div class="parallax-layer mid-bg-layer" data-speed="0.2">
+                <div class="cosmic-nebula nebula-pink"></div>
+                <div class="cosmic-nebula nebula-blue"></div>
+            </div>
+
+            <!-- Midground: Satellite and space junk floating -->
+            <div class="parallax-layer mid-fg-layer" data-speed="0.5">
+                <div class="floating-creature satellite interactive-element" onclick="triggerCreatureReaction(this)">
+                    <svg viewBox="0 0 120 120" width="100" height="100">
+                        <!-- Solar Panels -->
+                        <rect x="10" y="50" width="35" height="20" fill="#2563eb" stroke="#3b82f6" stroke-width="1.5" rx="1"/>
+                        <line x1="15" y1="60" x2="40" y2="60" stroke="#1d4ed8"/>
+                        <line x1="27" y1="50" x2="27" y2="70" stroke="#1d4ed8"/>
+                        
+                        <rect x="75" y="50" width="35" height="20" fill="#2563eb" stroke="#3b82f6" stroke-width="1.5" rx="1"/>
+                        <line x1="80" y1="60" x2="105" y2="60" stroke="#1d4ed8"/>
+                        <line x1="92" y1="50" x2="92" y2="70" stroke="#1d4ed8"/>
+                        
+                        <!-- Connecting struts -->
+                        <line x1="45" y1="60" x2="75" y2="60" stroke="#9ca3af" stroke-width="4"/>
+                        <!-- Main Body -->
+                        <rect x="52" y="48" width="16" height="24" rx="2" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5"/>
+                        <!-- Dish antenna -->
+                        <path d="M60,48 C55,40 65,40 60,48" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+                        <path d="M52,38 Q60,45 68,38" fill="none" stroke="#e5e7eb" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="60" y1="36" x2="60" y2="42" stroke="#ef4444" stroke-width="1.5"/>
+                        <!-- Signal rings (drawn dynamically when clicked) -->
+                        <circle class="signal-ring" cx="60" cy="30" r="8" stroke="rgba(56, 189, 248, 0)" stroke-width="1" fill="none"/>
+                    </svg>
+                </div>
+
+                <!-- Floating astronaut -->
+                <div class="floating-creature astronaut interactive-element" onclick="triggerCreatureReaction(this)">
+                    <svg viewBox="0 0 100 100" width="90" height="90">
+                        <!-- Space suit body -->
+                        <circle cx="50" cy="30" r="12" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
+                        <rect x="40" y="42" width="20" height="25" rx="5" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
+                        <!-- Visor -->
+                        <ellipse cx="50" cy="27" rx="8" ry="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+                        <ellipse cx="48" cy="26" rx="3" ry="1.5" fill="#fff" opacity="0.5"/>
+                        <!-- Life support pack -->
+                        <rect x="35" y="42" width="6" height="20" rx="1" fill="#e5e7eb"/>
+                        <!-- Arms -->
+                        <path class="astronaut-wave" d="M40,48 Q25,35 20,40" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
+                        <path d="M60,48 Q75,55 80,45" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
+                        <!-- Legs -->
+                        <path d="M44,67 Q42,85 38,90" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
+                        <path d="M56,67 Q58,85 62,90" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Foreground: Floating cosmic meteorites -->
+            <div class="parallax-layer fg-layer" data-speed="0.8">
+                <div class="floating-asteroid ast-1"></div>
+                <div class="floating-asteroid ast-2"></div>
+            </div>
+
+            <!-- Overlay Content Card -->
+            <div class="scroll-content-container">
+                <div class="info-card glass-card scroll-reveal">
+                    <h2>THE DEEP COSMOS</h2>
+                    <p class="coordinates">COORDS: 100,000m to 500,000m+</p>
+                    <p>Orbiting in the Thermosphere. In this vacuum of space, the International Space Station loops the Earth once every 90 minutes. You have officially ascended to the cosmic domain.</p>
+                    <div class="card-stats">
+                        <div class="stat"><span class="number">27,600</span><span class="label">ISS Speed (km/h)</span></div>
+                        <div class="stat"><span class="number">0</span><span class="label">Gravity (%)</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
